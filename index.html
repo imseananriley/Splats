@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>4DGS Engine Bench Viewer</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+          "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.1.0/spark.module.js",
+          "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <section id="viewport" aria-label="Gaussian splat viewport"></section>
+
+      <aside class="panel controls" aria-label="Renderer controls">
+        <div class="panel-header">
+          <h1>4DGS Engine Bench</h1>
+          <span id="statusBadge" class="status">Booting</span>
+        </div>
+
+        <label>
+          Renderer
+          <select id="rendererSelect">
+            <option value="spark">Spark 2.1 WebGL2</option>
+            <option value="mkkellogg">GaussianSplats3D 0.4.7</option>
+          </select>
+        </label>
+
+        <label>
+          4D Method
+          <select id="animationMode">
+            <option value="c4dgs" selected>C4DGS asset runtime</option>
+            <option value="deformation">Canonical 3DGS + deformation field</option>
+            <option value="native4d">Native XYZT Gaussian time slice</option>
+            <option value="sequence">Baked frame-sequence 4D playback</option>
+            <option value="static">External static splat asset</option>
+            <option value="transform">External asset transform animation</option>
+          </select>
+        </label>
+
+        <div id="methodNote" class="method-note"></div>
+
+        <label>
+          Workload
+          <select id="workloadScale">
+            <option value="demo">Demo - 2.4k visible splats</option>
+            <option value="medium" selected>Medium - 12k visible splats</option>
+            <option value="high">High - 50k visible splats</option>
+            <option value="extreme">Extreme - 120k visible splats</option>
+          </select>
+        </label>
+
+        <label>
+          Asset URL
+          <input id="assetUrl" type="url" value="https://sparkjs.dev/assets/splats/butterfly.spz" />
+        </label>
+
+        <div class="button-row">
+          <button id="loadUrlButton" type="button">Load URL</button>
+          <label class="file-button">
+            Load File
+            <input id="assetFile" type="file" accept=".ply,.spz,.splat,.ksplat,.sog,.zip,.rad" />
+          </label>
+        </div>
+
+        <label>
+          Sequence URLs
+          <textarea id="sequenceUrls" rows="4" spellcheck="false" placeholder="One splat URL per line. Loaded in advance, then played as a 4D frame sequence."></textarea>
+        </label>
+
+        <div class="field-grid">
+          <label>
+            DPR
+            <input id="dprScale" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+          </label>
+          <output id="dprValue">1.00x</output>
+
+          <label>
+            LoD scale
+            <input id="lodScale" type="range" min="0.25" max="2" step="0.05" value="1" />
+          </label>
+          <output id="lodValue">1.00x</output>
+
+          <label>
+            Max std dev
+            <input id="stdDev" type="range" min="1.4" max="3.2" step="0.05" value="2.83" />
+          </label>
+          <output id="stdDevValue">2.83</output>
+        </div>
+
+        <div class="toggles">
+          <label><input id="enableLod" type="checkbox" checked /> Spark LoD</label>
+          <label><input id="sortRadial" type="checkbox" checked /> Radial sort</label>
+          <label><input id="showGrid" type="checkbox" checked /> Proxy grid</label>
+          <label><input id="adaptiveQuality" type="checkbox" checked /> Adaptive quality</label>
+          <label><input id="closeLod" type="checkbox" checked /> Auto close LOD</label>
+        </div>
+
+        <div class="button-row">
+          <button id="applyButton" type="button">Apply Settings</button>
+          <button id="resetCameraButton" type="button">Reset Camera</button>
+        </div>
+      </aside>
+
+      <aside class="panel benchmark" aria-label="Benchmark window">
+        <div class="panel-header">
+          <h2>Benchmark</h2>
+          <button id="runBenchmarkButton" type="button">Run 10s</button>
+        </div>
+
+        <canvas id="fpsChart" width="360" height="96"></canvas>
+
+        <dl class="metrics">
+          <div><dt>FPS</dt><dd id="fpsMetric">0</dd></div>
+          <div><dt>Frame</dt><dd id="frameMetric">0 ms</dd></div>
+          <div><dt>P95</dt><dd id="p95Metric">0 ms</dd></div>
+          <div><dt>Load</dt><dd id="loadMetric">0 ms</dd></div>
+          <div><dt>Resolution</dt><dd id="resolutionMetric">-</dd></div>
+          <div><dt>GPU</dt><dd id="gpuMetric">Detecting</dd></div>
+          <div><dt>Camera</dt><dd id="cameraMetric">-</dd></div>
+          <div><dt>Overdraw</dt><dd id="overdrawMetric">-</dd></div>
+          <div><dt>LOD</dt><dd id="lodMetric">-</dd></div>
+          <div><dt>Asset</dt><dd id="assetMetric">-</dd></div>
+          <div><dt>Mode</dt><dd id="modeMetric">-</dd></div>
+        </dl>
+
+        <textarea id="benchmarkLog" rows="6" spellcheck="false" readonly></textarea>
+      </aside>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

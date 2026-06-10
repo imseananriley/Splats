@@ -1,0 +1,105 @@
+{
+  "assetType": "C4DGS",
+  "version": "0.1",
+  "name": "actor_walk_example",
+  "description": "Example canonical 4D Gaussian splat game asset manifest. Payload files are illustrative.",
+  "coordinateSystem": {
+    "up": "Y",
+    "handedness": "right",
+    "unitsPerMeter": 1
+  },
+  "canonical": {
+    "uri": "canonical.spz",
+    "format": "spz",
+    "splatCount": 1800000,
+    "bounds": {
+      "min": [-0.9, 0.0, -0.6],
+      "max": [0.9, 1.9, 0.6]
+    },
+    "attributeSet": ["position", "rotation", "scale", "opacity", "sh0", "sh1"]
+  },
+  "deformation": {
+    "model": "cluster-palette-v1",
+    "bindingUri": "bindings/cluster_bindings.bin",
+    "maxInfluences": 4,
+    "clusterCount": 512,
+    "bindingPrecision": "uint16-unorm8",
+    "residual": {
+      "enabled": true,
+      "uri": "bindings/residual_grid.bin",
+      "gridResolution": [32, 64, 32],
+      "precision": "snorm16"
+    }
+  },
+  "clips": [
+    {
+      "name": "idle",
+      "uri": "clips/idle.c4clip",
+      "duration": 2.0,
+      "sampleRate": 30,
+      "loop": true,
+      "channels": ["clusterTransform", "residualWeight"]
+    },
+    {
+      "name": "walk",
+      "uri": "clips/walk.c4clip",
+      "duration": 1.1,
+      "sampleRate": 30,
+      "loop": true,
+      "channels": ["clusterTransform", "residualWeight"]
+    }
+  ],
+  "lod": {
+    "strategy": "canonical-remap",
+    "levels": [
+      {
+        "name": "lod0",
+        "splatCount": 1800000,
+        "canonicalUri": "canonical.spz"
+      },
+      {
+        "name": "lod1",
+        "splatCount": 650000,
+        "canonicalUri": "lod/lod1.spz",
+        "bindingRemapUri": "lod/lod1_bindings.bin"
+      },
+      {
+        "name": "lod2",
+        "splatCount": 180000,
+        "canonicalUri": "lod/lod2.spz",
+        "bindingRemapUri": "lod/lod2_bindings.bin"
+      }
+    ]
+  },
+  "proxies": {
+    "collision": {
+      "uri": "proxy/collision.glb",
+      "type": "convex-mesh-set"
+    },
+    "navigation": {
+      "uri": "proxy/navmesh.glb",
+      "type": "navmesh"
+    },
+    "semanticMask": {
+      "uri": "proxy/semantic-mask.bin",
+      "labels": ["body", "cloth", "hair", "prop"]
+    }
+  },
+  "lighting": {
+    "probeUri": "lighting/probes.ktx2",
+    "mode": "baked-reflection-probes"
+  },
+  "runtime": {
+    "defaultClip": "idle",
+    "animationUpdateHz": {
+      "near": 60,
+      "mid": 30,
+      "far": 10
+    },
+    "sortPolicy": {
+      "near": "exact-deformed-centers",
+      "mid": "throttled-exact",
+      "far": "bounds-proxy"
+    }
+  }
+}
