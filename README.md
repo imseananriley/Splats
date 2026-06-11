@@ -2,15 +2,38 @@
 
 Local browser benchmark harness for comparing practical Gaussian splat runtime options.
 
-## Run
+## Setup
 
-```powershell
-python .\server.py --port 4173
+Requires [pnpm](https://pnpm.io/installation).
+
+```bash
+pnpm install
 ```
 
-Open `http://127.0.0.1:4173/index.html`.
+## Dev
 
-The server adds the cross-origin isolation headers expected by splat renderers that use workers or shared memory.
+```bash
+pnpm dev
+```
+
+Opens at `http://localhost:5173` with HMR. The port can be changed via `--port`.
+
+Vite sets cross-origin isolation headers (COOP/COEP) required by splat renderers that use workers or shared memory.
+
+## Build
+
+```bash
+pnpm build     # outputs to dist/
+pnpm preview   # preview the production build
+```
+
+## Dependencies
+
+All runtime deps are managed via pnpm — no CDN importmaps:
+
+- `three` — 3D scene graph and WebGL rendering
+- `@sparkjsdev/spark` — WebGL2 Gaussian splat renderer with LoD controls
+- `@mkkellogg/gaussian-splats-3d` — Three.js-based splat viewer baseline
 
 ## Included Runtime Paths
 
