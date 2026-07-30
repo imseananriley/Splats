@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { estimateC4DGSMemory, validateC4DGSManifest } from "./c4dgsAsset.js";
+import actorWalkManifest from "../examples/actor_walk.c4dgs.json";
 
 const DEFAULT_URL = "https://sparkjs.dev/assets/splats/butterfly.spz";
 const WORKLOADS = {
@@ -162,7 +163,7 @@ function makeProceduralFrames(mode) {
 
 async function makeC4DGSAssetDemo() {
   const workload = currentWorkload();
-  const manifest = await fetch("./examples/actor_walk.c4dgs.json").then((response) => response.json());
+  const manifest = actorWalkManifest;
   const validation = validateC4DGSManifest(manifest);
   if (!validation.ok) throw new Error(`Invalid C4DGS manifest: ${validation.errors.join(", ")}`);
   const estimate = estimateC4DGSMemory(manifest);
